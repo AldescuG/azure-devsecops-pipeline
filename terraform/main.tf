@@ -17,6 +17,8 @@ resource "azurerm_resource_group" "rg" {
 }
 
 resource "azurerm_storage_account" "storage" {
+  #checkov:skip=CKV2_AZURE_1:Demo lab without Azure Key Vault (CMK out of scope)
+  #checkov:skip=CKV2_AZURE_33:Demo lab without VNet/Private Endpoint (public access already disabled)
   name                            = "stdevsecopsdemo123"
   resource_group_name             = azurerm_resource_group.rg.name
   location                        = azurerm_resource_group.rg.location
@@ -29,6 +31,12 @@ resource "azurerm_storage_account" "storage" {
   public_network_access_enabled   = false
   shared_access_key_enabled       = false
   min_tls_version                 = "TLS1_2"
+
+  blob_properties {
+    delete_retention_policy {
+      days = 7
+    }
+  }
 
   sas_policy {
     expiration_period = "00.01:00:00"

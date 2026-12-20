@@ -11,27 +11,38 @@ provider "azurerm" {
   features {}
 }
 
-# Secret fals de test (pentru a demonstra detectia Gitleaks)
-locals {
-  fake_api_key = "ghp_1234567890abcdefghijklmnopqrstuvwxyz"
-}
-
 resource "azurerm_resource_group" "rg" {
   name     = "rg-devsecops-demo"
   location = "westeurope"
 }
 
 resource "azurerm_storage_account" "storage" {
-  name                             = "stdevsecopsdemo123"
-  resource_group_name              = azurerm_resource_group.rg.name
-  location                         = azurerm_resource_group.rg.location
-  account_tier                     = "Standard"
-  account_replication_type         = "LRS"
+  name                            = "stdevsecopsdemo123"
+  resource_group_name             = azurerm_resource_group.rg.name
+  location                        = azurerm_resource_group.rg.location
+  account_tier                    = "Standard"
+  account_replication_type        = "GRS"
 
-  # VULNERABILITATI INTENTIONATE:
-  https_traffic_only_enabled       = false
-  allow_nested_items_to_be_public  = true
-  min_tls_version                  = "TLS1_0"
+  # REMEDIERE: Hardening Storage Account
+  https_traffic_only_enabled      = true
+  allow_nested_items_to_be_public = false
+  public_network_access_enabled   = false
+  shared_access_key_enabled       = false
+  min_tls_version                 = "TLS1_2"
+
+  sas_policy {
+    expiration_period = "00.01:00:00"
+  }
+
+  queue_properties {
+    logging {
+      delete                = true
+      read                  = true
+      write                 = true
+      version               = "1.0"
+      retention_policy_days = 10
+    }
+  }
 }
 
 resource "azurerm_network_security_group" "nsg" {
@@ -39,16 +50,16 @@ resource "azurerm_network_security_group" "nsg" {
   location            = azurerm_resource_group.rg.location
   resource_group_name = azurerm_resource_group.rg.name
 
-  # VULNERABILITATE INTENTIONATA: RDP deschis la tot internetul
+  # REMEDIERE: RDP restrictionat la IP-ul de management
   security_rule {
-    name                       = "Allow-RDP-Any"
+    name                       = "Allow-RDP-Admin"
     priority                   = 100
     direction                  = "Inbound"
     access                     = "Allow"
     protocol                   = "Tcp"
     source_port_range          = "*"
     destination_port_range     = "3389"
-    source_address_prefix      = "*"
+    source_address_prefix      = "203.0.113.10/32"
     destination_address_prefix = "*"
   }
 }

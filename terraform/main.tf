@@ -61,7 +61,7 @@ resource "azurerm_network_security_group" "nsg" {
   # REMEDIERE: RDP restrictionat la IP-ul de management
   security_rule {
     name                       = "Allow-RDP-Admin"
-    priority                   = 100
+    priority                   = 300
     direction                  = "Inbound"
     access                     = "Allow"
     protocol                   = "Tcp"

@@ -32,7 +32,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Run Checkov
-        uses: bridgecrewio/checkov-action@master
+        uses: bridgecrewio/checkov-action@fdf85bc60e61da6ec67adebb33609976e3ad7c31 # master, pinned
         with:
           directory: terraform/
           framework: terraform

@@ -2,6 +2,8 @@
 
 Automated **DevSecOps CI/CD pipeline** built with **GitHub Actions**, **Terraform (Azure)**, **Gitleaks**, and **Checkov** to detect misconfigurations and leaked secrets *before* infrastructure reaches production.
 
+> **Scope:** this is a scan-only demo. The Terraform has not been validated with `terraform apply`, and the NSG is not attached to a subnet or NIC.
+
 ## Pipeline Architecture
 
 1. **Trigger:** Runs automatically on every `push` or `pull_request` targeting `main`.
@@ -13,7 +15,7 @@ Automated **DevSecOps CI/CD pipeline** built with **GitHub Actions**, **Terrafor
 ## Before vs. After (Red vs. Green)
 
 ### 1. Vulnerable Deployment Blocked (Failed)
-Initial push containing intentional misconfigurations (open RDP, TLS 1.0, public storage access). Checkov failed the pipeline with **10 security errors**.
+Initial push containing intentional misconfigurations (open RDP, TLS 1.0, public storage access). Checkov failed the pipeline (GitHub lists only the first 10 error annotations per step; the job log has the full list).
 
 ![Pipeline Failed](screenshots/01-pipeline-failed.png)
 
@@ -48,7 +50,7 @@ azure-devsecops-pipeline/
 │   └── workflows/
 │       └── security-scan.yml    # GitHub Actions CI/CD workflow
 ├── screenshots/
-│   ├── 01-pipeline-failed.png   # Red state (10 Checkov findings)
+│   ├── 01-pipeline-failed.png   # Red state (failed Checkov scan)
 │   └── 02-pipeline-passed.png   # Green state (0 errors)
 ├── terraform/
 │   └── main.tf                  # Hardened Azure Terraform IaC
